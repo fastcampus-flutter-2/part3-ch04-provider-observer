@@ -6,7 +6,7 @@ Riverpod의 `ProviderObserver`를 활용하여 Provider의 생명주기(`didAddP
 
 - **Flutter**: 3.50.1
 - **Dart**: 3.14.0
-- **주요 패키지**: `flutter_riverpod ^3.4.3`
+- **주요 패키지**: `flutter_riverpod ^3.5.0`
 
 ## 업데이트 내역
 
