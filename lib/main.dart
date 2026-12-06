@@ -1,49 +1,57 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ProviderLogger extends ProviderObserver {
+final class ProviderLogger extends ProviderObserver {
   @override
-  void didAddProvider(ProviderBase<Object?> provider, Object? value,
-      ProviderContainer container) {
-    // TODO: implement didAddProvider
-    // super.didAddProvider(provider, value, container);
-    print('''
+  void didAddProvider(
+    ProviderObserverContext context,
+    Object? value,
+  ) {
+    debugPrint('''
       {
-       "provider" : "${provider.name ?? provider.runtimeType}"
-       "value": "${value}"
+       "provider" : "${context.provider.name ?? context.provider.runtimeType}",
+       "value": "$value"
       }
     ''');
   }
 
   @override
-  void didUpdateProvider(ProviderBase<Object?> provider, Object? previousValue,
-      Object? newValue, ProviderContainer container) {
-    // TODO: implement didUpdateProvider
-    // super.didUpdateProvider(provider, previousValue, newValue, container);
-    print('''
+  void didUpdateProvider(
+    ProviderObserverContext context,
+    Object? previousValue,
+    Object? newValue,
+  ) {
+    debugPrint('''
     {
-      "provider" : "${provider.name ?? provider.runtimeType}",
-      "previousValue" : "${previousValue}",
+      "provider" : "${context.provider.name ?? context.provider.runtimeType}",
+      "previousValue" : "$previousValue",
       "newValue" : "$newValue",
     }
     ''');
   }
-  @override
-  void didDisposeProvider(ProviderBase<Object?> provider, ProviderContainer container) {
-    // TODO: implement didDisposeProvider
-    // super.didDisposeProvider(provider, container);
 
-    print('''
+  @override
+  void didDisposeProvider(ProviderObserverContext context) {
+    debugPrint('''
     didDisposeProvider()
     {
-      "provider" : "${provider.name ?? provider.runtimeType}",
+      "provider" : "${context.provider.name ?? context.provider.runtimeType}",
     }
     ''');
   }
 }
 
-final counterStateProvider =
-    StateProvider.autoDispose<int>((ref) => 0, name: "counterStateProvider");
+class CounterNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void increment() => state++;
+}
+
+final counterStateProvider = NotifierProvider.autoDispose<CounterNotifier, int>(
+  CounterNotifier.new,
+  name: 'counterStateProvider',
+);
 
 void main() {
   runApp(
@@ -131,9 +139,10 @@ class SecondPage extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: (){
-          ref.read(counterStateProvider.notifier).state++;
+        onPressed: () {
+          ref.read(counterStateProvider.notifier).increment();
         },
+        child: const Icon(Icons.add),
       ),
     );
   }
